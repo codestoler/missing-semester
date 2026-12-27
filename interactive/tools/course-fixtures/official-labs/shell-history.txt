@@ -1,0 +1,10 @@
+pwd
+git status
+ls -l
+git log --oneline
+ls
+git diff
+pwd
+git status
+cd notes
+ls -a

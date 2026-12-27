@@ -1,0 +1,1 @@
+只保留 ci.log 中以 FAIL 开头的行，将它们写入 failures.txt。

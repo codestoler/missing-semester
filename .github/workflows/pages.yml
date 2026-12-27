@@ -1,0 +1,51 @@
+name: Missing Semester Pages
+on:
+  push:
+    branches: [interactive]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/configure-pages@v5
+      - name: Install image tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y squashfs-tools
+          python -m pip install -r interactive/build/requirements.txt
+      - name: Build the course and verify download sizes
+        run: |
+          cd interactive
+          python build/site.py
+          python tests/verify.py
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: interactive/docs
+  deploy:
+    runs-on: ubuntu-24.04
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

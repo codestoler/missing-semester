@@ -1,0 +1,8 @@
+Workspace for the offline Python LSP lesson
+
+app.py imports scale_score from the bundled scorekit package and mean from
+Python's standard library. Start with app.py. Move onto the call to scale_score
+on line 8 before trying hover, jump to definition, or rename.
+
+diagnostics.py contains one misspelled name in preview(). Inspect the diagnostic
+before fixing the name. The test suite checks the working report and converter.

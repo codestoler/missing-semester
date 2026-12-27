@@ -1,0 +1,3 @@
+Steps: open an empty list
+Expected: 0 items
+Actual: blank page

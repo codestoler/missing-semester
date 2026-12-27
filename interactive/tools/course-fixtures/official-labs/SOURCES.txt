@@ -1,0 +1,24 @@
+The Missing Semester of Your CS Education, 2026
+Authors: Anish Athalye, Jon Gjengset, Jose Javier Gonzalez Ortiz and contributors.
+Course materials and adaptations: CC BY-NC-SA 4.0.
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+lectures.html contains the nine dated lecture-list entries from
+https://missing.csail.mit.edu/2026/ with absolute links in a standalone document.
+fizzbuzz.py reproduces the intentionally unfinished editing example from
+https://missing.csail.mit.edu/2026/development-environment/#putting-it-all-together
+fizzbuzz.expected contains the corrected program's expected output.
+
+course-history.bundle contains the real path-filtered Git history of README.md
+and _config.yml. It is based on master at 1d695c94ccafdce3f06d6b9dfe3e6f106097693a
+from https://github.com/missing-semester/missing-semester . Only those two
+paths are included; commit hashes differ from the full upstream repository.
+Author names, dates, messages and the relevant file revisions are retained.
+code-quality-excerpt.md contains the table of contents and lesson text through
+the regular-expression sections of _2026/code-quality.md at the same revision.
+
+people.json is a small, original data set with synthetic records and a
+version boundary of exactly 6. It substitutes for the linked 64 KB online
+sample used in the course's jq exercise. names.jsonl, cities.csv, columns.txt,
+globs/, shell-history.txt and occasional-failure.sh are local practice data.
+The failure simulation returns 1 on every fourth call for the same counter.

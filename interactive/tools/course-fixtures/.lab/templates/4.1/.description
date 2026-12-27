@@ -1,0 +1,1 @@
+从 app.log 中提取所有包含 ERROR 的行，保持原顺序，保存到 errors.log。

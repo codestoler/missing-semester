@@ -1,0 +1,1 @@
+读取 Makefile，找到 package 目标。执行它，将 guide.txt 构建成 dist/guide.txt。

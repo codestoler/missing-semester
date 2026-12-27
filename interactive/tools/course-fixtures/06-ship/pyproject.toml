@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reading-label-workshop"
+version = "0.1.0"
+description = "A local training package for labeling a reading record"
+requires-python = ">=3.8"
+dependencies = ["reading-tags-workshop==1.0.0"]
+
+[project.scripts]
+reading-label = "label_cli:main"
+
+[tool.setuptools]
+py-modules = ["label_cli"]

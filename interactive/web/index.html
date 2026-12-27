@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#181818">
+  <meta name="description" content="按章学习 Missing Semester 2026，在浏览器终端里完成练习，随时获取分步提示。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%275%27 fill=%27%230078d4%27/%3E%3Cpath d=%27M6 8l8 8-8 8m10-1h10%27 fill=%27none%27 stroke=%27white%27 stroke-width=%273%27/%3E%3C/svg%3E"><title>Missing Semester · 学习工作台</title>
+  <style>/* STYLES */</style>
+</head>
+<body class="loading">
+  <header class="topbar">
+    <button class="mobile-index" id="mobileIndex" aria-expanded="false" aria-controls="sidebar" aria-label="课程目录"><i data-icon="list"></i></button>
+    <a class="brand" href="#learn" aria-label="Missing Semester 学习工作台"><i data-icon="terminal"></i>Missing Semester <span>2026</span></a>
+    <div class="chapter-heading"><span id="chapterIndex"></span><i data-icon="right"></i><h1 id="chapterTitle"></h1></div>
+    <nav class="topnav" aria-label="主要导航"><button id="workbench">返回学习</button><button id="overview">课程总览</button></nav>
+    <a class="official" href="https://missing.csail.mit.edu/2026/" target="_blank" rel="noreferrer">课程官网 <i data-icon="external"></i></a>
+    <button id="downloads" aria-haspopup="dialog" aria-controls="transfer">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+      <span id="transferPct" hidden></span>
+    </button>
+    <button id="changeLang" aria-label="切换至英文讲义"><i data-icon="language"></i><span lang="en">English</span></button>
+  </header>
+  <div class="layout">
+    <aside id="sidebar">
+      <div class="rail-head"><i data-icon="files"></i><h2>课程目录</h2><button id="foldIndex" aria-controls="chapters" aria-expanded="true" aria-label="折叠目录"><i data-icon="left"></i></button></div>
+      <nav id="chapters" aria-label="课程章节"></nav>
+      <section class="progressbox"><div><strong><i data-icon="chart"></i> 课程总进度</strong><b id="percent">0%</b></div><progress id="overall" aria-label="课程总进度" max="100" value="0"></progress><small id="progressText"></small></section>
+    </aside>
+    <button id="shade" aria-label="关闭目录" tabindex="-1"></button>
+    <main id="main" tabindex="-1">
+      <section id="study">
+        <div class="study-grid">
+          <div class="reading" id="readerPane">
+            <div class="tabs" aria-label="章节内容"><button data-tab="lesson"><i data-icon="book"></i> 讲义</button><button data-tab="quiz"><i data-icon="pencil"></i> 练习题</button><button data-tab="resources"><i data-icon="folder"></i> 资料</button><button id="mobileTerm" data-tab="terminal"><i data-icon="terminal"></i> 终端</button></div>
+            <div id="lessonControls" hidden>
+              <div class="lesson-progress">
+                <span id="readCount" aria-live="polite"></span>
+                <progress id="chapterProgress" aria-label="本章讲义已读进度" value="0" max="1"></progress>
+                <span id="readPercent"></span>
+              </div>
+              <div class="lesson-nav">
+                <select aria-label="本章目录" id="sectionSelect"></select>
+                <button id="prevSection" class="btn"><i data-icon="left"></i>上一节</button>
+                <button id="nextSection" class="btn primary" title="标记本节已读并继续"><span>下一节</span><i data-icon="right"></i></button>
+              </div>
+            </div>
+            <div id="panel" tabindex="0" aria-label="章节内容"></div>
+          </div>
+          <div id="splitter" role="separator" aria-orientation="vertical" aria-controls="readerPane" aria-label="讲义宽度" tabindex="0"></div>
+          <div class="practice">
+            <div class="column-title"><i data-icon="terminal"></i><h2>终端练习</h2></div>
+            <div class="lab-card" id="labCard"></div>
+            <section class="terminal native-term" id="vmPanel" aria-label="Linux 终端">
+              <div class="termbar"><span><i data-icon="terminal"></i> JSLinux · Bash</span><button id="expandVM" aria-pressed="false">展开</button></div>
+              <div id="vmIntro"><div class="boot-prompt"><b>student@lab</b> <span>~</span> $ <i aria-hidden="true"></i></div><button class="btn vm-start" id="startVM"><i data-icon="terminal"></i>打开终端</button><label class="tool-disk"><input id="withTools" type="checkbox"><span id="toolChoice"></span></label></div>
+              <div id="vmScreen" hidden aria-label="交互式 Linux 终端"></div>
+              <div class="vm-toolbar" id="vmToolbar" hidden>
+                <details><summary>常用按键</summary><div class="key-list">
+                <button data-keys="escape" title="返回 Vim 普通模式">Esc</button>
+                <button data-keys="tab" title="补全命令或路径">Tab</button>
+                <button data-keys="interrupt" title="中断前台程序">Ctrl+C</button>
+                <button data-keys="suspend" title="挂起前台作业">Ctrl+Z</button>
+                <button data-keys="prefix" title="tmux 前缀键">Ctrl+B</button>
+                <button data-keys="detach" title="依次发送 Ctrl+B 和 d">分离 tmux</button></div></details>
+                <button id="saveVM" title="将虚拟机和屏幕保存到此浏览器">保存会话</button>
+              </div>
+              <div class="termfoot"><span id="vmStatus" role="status">选择上方练习或直接打开终端</span><span id="connection"></span></div>
+            </section>
+          </div>
+        </div>
+      </section>
+      <section id="catalog" hidden></section>
+    </main>
+  </div>
+  <section id="splash" aria-live="polite">
+    <div><h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3z M7 9l3 3-3 3 M13 15h4"/></svg>Missing Semester <small>2026</small></h2>
+    <div class="download-row"><span id="phase">准备课程</span><b id="percentLoad">0%</b></div>
+    <progress id="launch" aria-labelledby="phase" max="1" value="0"></progress>
+    <div class="download-row"><span id="downloadSize"></span><button class="btn" id="retryLaunch" hidden></button></div>
+    <noscript>请启用 JavaScript。Enable JavaScript to continue.</noscript></div>
+  </section>
+  <dialog id="transfer" aria-labelledby="downloadTitle">
+    <div class="download-row"><h2 id="downloadTitle"></h2><button id="closeTransfer">×</button></div>
+    <div class="download-row"><span id="downloadStatus"></span><span id="amount"></span></div>
+    <progress id="downloadProgress" aria-labelledby="downloadStatus"></progress>
+    <div class="download-row"><small id="downloadTotal"></small><button id="saveAll" class="btn primary"></button></div>
+  </dialog>
+  <script>/* LOADER */</script>
+</body>
+</html>
+

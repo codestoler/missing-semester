@@ -1,0 +1,7 @@
+clock	level	job
+09:00	INFO	index
+09:02	WARN	export
+09:03	INFO	backup
+09:04	WARN	index
+09:06	INFO	report
+09:09	WARN	export

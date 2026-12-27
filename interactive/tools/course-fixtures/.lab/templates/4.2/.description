@@ -1,0 +1,1 @@
+profile.txt 每行记录采样次数和函数名。把采样次数最高的一行写入 hotspot.txt。

@@ -1,0 +1,36 @@
+version = 1
+revision = 2
+requires-python = ">=3.8"
+
+[[package]]
+name = "reading-client"
+version = "0.1.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "reading-label-workshop" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "reading-label-workshop", path = "../wheelhouse/reading_label_workshop-0.1.0-py3-none-any.whl" }]
+
+[[package]]
+name = "reading-label-workshop"
+version = "0.1.0"
+source = { path = "../wheelhouse/reading_label_workshop-0.1.0-py3-none-any.whl" }
+dependencies = [
+    { name = "reading-tags-workshop" },
+]
+wheels = [
+    { filename = "reading_label_workshop-0.1.0-py3-none-any.whl", hash = "sha256:12cbefe32aba9dac94812e3ae0d429d4ecb07f40cb8bdbf081f21fe89aca2e5b" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "reading-tags-workshop", specifier = "==1.0.0" }]
+
+[[package]]
+name = "reading-tags-workshop"
+version = "1.0.0"
+source = { registry = "../wheelhouse" }
+wheels = [
+    { path = "reading_tags_workshop-1.0.0-py3-none-any.whl" },
+]

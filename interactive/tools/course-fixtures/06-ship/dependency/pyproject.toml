@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reading-tags-workshop"
+version = "1.0.0"
+description = "A local-only dependency for the reading-label workshop"
+requires-python = ">=3.8"
+
+[tool.setuptools]
+py-modules = ["reading_tags"]

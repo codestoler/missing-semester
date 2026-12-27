@@ -1,0 +1,10 @@
+/source/
+/.work/
+/docs/
+/build/mirror/
+/dist/
+*.zip
+__pycache__/
+*.pyc
+/Linux-工具盘.img
+/tools/guest-languages.json

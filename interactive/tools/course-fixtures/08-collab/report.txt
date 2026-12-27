@@ -1,0 +1,12 @@
+Issue draft: Export seems to drop some books.
+
+Version: catalog 0.3, default settings.
+Input: Notes / Atlas / Notes (three separate rows, in this order).
+Expected: a header and three data rows in the same order.
+Observed: a header and two rows, Atlas followed by Notes.
+Other observation: the terminal background is blue.
+
+Rewrite this report for a maintainer. First determine the smallest
+input that still demonstrates the missing record. For the ordering
+problem, give a second example that contains no duplicate titles.
+Use ../07-agent to check your proposed examples against actual code.

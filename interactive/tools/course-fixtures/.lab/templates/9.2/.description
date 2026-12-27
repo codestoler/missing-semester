@@ -1,0 +1,1 @@
+expected.txt 是约定的输出快照。检查 actual.txt，修正单词拼写后运行 make test。

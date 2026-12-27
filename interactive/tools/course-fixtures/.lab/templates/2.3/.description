@@ -1,0 +1,1 @@
+通过 OpenSSH 登录练习别名 server，将远端 hostname 的输出保存在本题目录的 remote.txt。

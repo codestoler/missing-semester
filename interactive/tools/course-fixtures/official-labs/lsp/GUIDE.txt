@@ -1,0 +1,40 @@
+第 3 讲 · 从模态编辑到语言服务器
+
+1. Vim 按键
+   先做 FizzBuzz。用 /range 定位循环，按 Esc 返回普通模式，练习范围、计数、
+   ci" 和 :w。这里的搜索只知道你输入了哪些字符。
+
+2. 安装与配置
+   在终端运行 ~/course/official-labs/lsp/start.sh。每次启动都会得到一份新项目。
+   镜像提供 Python LSP Server、Jedi、Pyflakes，以及 MIT 许可的 vim-lsp。
+   Vim 插件通过标准输入输出运行 python3 -m pylsp。双方按 LSP 协议发送
+   带 Content-Length 的 JSON-RPC 消息。:LspStatus 可以查看服务器状态。
+   在模拟 CPU 上首次加载 Python 和索引需要时间，等 offline-pylsp 进入 running。
+
+3. 在自己的包与依赖间导航
+   光标从 app.py 第 8 行的 scale_score 开始。普通模式按 K，或执行 :LspHover，
+   应能看到函数签名或文档。按 gd 或 :LspDefinition 跳到 scorekit/__init__.py。
+   用 Ctrl+O 回到调用处。将光标移至 mean，重复跳转，可进入标准库 statistics.py。
+   :LspReferences 可查看所选符号的引用。
+
+4. 跨文件重命名
+   回到 app.py 第 8 行，定位 scale_score，运行 :LspRename，输入 to_percent
+   并回车，然后 :wa 保存所有已修改缓冲区。执行 :!grep -Rn to_percent .
+   检查 app.py、scorekit、test_report.py 和 diagnostics.py 中的定义及引用。
+   :!python3 -m pytest -q test_report.py 应通过。项目外的库无需修改。
+
+5. 阅读诊断
+   运行 :edit diagnostics.py。在普通模式执行 :LspDocumentDiagnostics。
+   Pyflakes 会指出最后一行 socre 未定义。关闭列表窗口后，将它改成 score，
+   :w 保存，再次打开诊断应不再有该拼写错误。:qa 退出。如需查看临时项目
+   的路径，退出前输入 :pwd。
+
+以上练习覆盖原讲义「代码智能与语言服务器」「配置语言服务器」及第 3 道习题。
+后续的补全、行内对话、编程代理和其他 IDE 扩展按原讲义继续。这里使用的悬停、
+跳转与重命名由本地语言分析完成，无需 AI 服务或账号。
+
+客户端来源与版本
+https://github.com/prabirshrestha/vim-lsp
+faded7c4f3715556864db4d52c95696eaa88d07f
+vim-lsp/LICENSE 和 vim-lsp/LICENSE-THIRD-PARTY 保留了客户端及其依赖的许可。
+服务端来源 https://github.com/python-lsp/python-lsp-server

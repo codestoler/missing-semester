@@ -1,3 +1,13 @@
+## [Missing Semester 2026 · 中英文交互学习站](https://codestoler.github.io/missing-semester/)
+
+[打开课程](https://codestoler.github.io/missing-semester/) · [本地运行与部署](interactive/README.md) · [英文原版](https://missing.csail.mit.edu/2026/)
+
+此 fork 提供中英文讲义、分步提示和可离线运行的 JSLinux 终端。课程转载及改编沿用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)。源码位于 [interactive/](interactive/)，master 分支保留上游原版。
+
+This unofficial bilingual edition adds exercises, hints and an offline Linux terminal. Course materials are adapted from [The Missing Semester of Your CS Education](https://missing.csail.mit.edu/2026/) under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+---
+
 # The Missing Semester of Your CS Education
 
 [![Build Status](https://github.com/missing-semester/missing-semester/actions/workflows/build.yml/badge.svg)](https://github.com/missing-semester/missing-semester/actions/workflows/build.yml) [![Links Status](https://github.com/missing-semester/missing-semester/actions/workflows/links.yml/badge.svg)](https://github.com/missing-semester/missing-semester/actions/workflows/links.yml)

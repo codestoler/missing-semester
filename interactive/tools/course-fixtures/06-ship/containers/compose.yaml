@@ -1,0 +1,20 @@
+services:
+  writer:
+    image: reading-stamp:offline
+    platform: linux/386
+    pull_policy: never
+    command: ["write"]
+    volumes:
+      - data:/shared
+  reader:
+    image: reading-stamp:offline
+    platform: linux/386
+    pull_policy: never
+    command: ["read"]
+    depends_on:
+      writer:
+        condition: service_completed_successfully
+    volumes:
+      - data:/shared:ro
+volumes:
+  data: {}
