@@ -34,6 +34,12 @@ Service Worker 需要 HTTPS 或本机地址。双击 docs/index.html 无法启�
 - 课程进度、会话和缓存均保存在同一浏览器配置与站点路径中。清理站点数据会移除它们。浏览器空间不足时也可能回收缓存。外部视频、远程仓库和第三方服务仍需联网或单独的账户。
 - JS 终端、插件和 Dark Modern 颜色从 jsDelivr 加载，站内有同版本备用文件。JSLinux 的 PC 运行时在构建阶段从 [Bellard 官网](https://bellard.org/jslinux/) 下载。固定资源与分块按 SHA-256 校验。虚拟机运行时只在浏览器本地访问已下载的数据。
 
+## 终端复制粘贴
+
+打开终端后，选中文字并点「复制」。没有选区时可在弹窗里选择当前屏幕的内容。点「粘贴」可将剪贴板文字送到终端，浏览器拒绝读取时可在弹窗中手动粘贴。
+
+Windows 和 Linux 可使用 Ctrl+Shift+C、Ctrl+Shift+V。macOS 可使用 ⌘C、⌘V。Ctrl+C 仍用于中断终端命令。粘贴会去掉末尾换行，多行内容需确认后才会发送。
+
 ## 从源码构建
 
 仅有源码压缩包时，推荐让 GitHub Actions 构建。在 Ubuntu 上手动构建需要 Python 3.12、Node.js 22、curl 以及支持 zstd 和 tar 输入的 squashfs-tools。首次构建需联网并预留数 GB 临时空间。Windows 可使用安装好 squashfs-tools 的 WSL 发行版，通过 GUEST_WSL_DISTRO 指定，默认为 Ubuntu-22.04。
@@ -48,6 +54,7 @@ Service Worker 需要 HTTPS 或本机地址。双击 docs/index.html 无法启�
 Windows 浏览器回归测试使用独立的无头 Edge 配置，需要 Python 的 websocket-client 包。
 
     python tests/check.py
+    python tests/clipboard.py
     python tests/retry.py
     python tests/full.py --chapters-only --all-tasks
     python tests/full.py --save --all-tasks --tools

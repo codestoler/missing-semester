@@ -301,6 +301,7 @@ const pageLabels = {
   "讲义宽度":"Reading pane width","终端练习":"Terminal practice","Linux 终端":"Linux terminal",
   "打开终端":"Open terminal","更多工具 · Go、Rust、Docker":"More tools · Go, Rust, Docker",
   "交互式 Linux 终端":"Interactive Linux terminal",
+  "复制":"Copy","粘贴":"Paste","取消":"Cancel",
   "常用按键":"Shortcuts","返回 Vim 普通模式":"Return to Vim Normal mode",
   "补全命令或路径":"Complete a command or path","中断前台程序":"Interrupt the foreground process",
   "挂起前台作业":"Suspend the foreground job","tmux 前缀键":"tmux prefix",

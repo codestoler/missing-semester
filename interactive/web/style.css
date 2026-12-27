@@ -157,8 +157,18 @@ pre{background:#181818;border:1px solid #343434;border-radius:4px;overflow:auto;
 input::file-selector-button{cursor:pointer;border:0;border-radius:3px;padding:5px 8px;background:var(--input);color:#ddd}
 #vmScreen{flex:1;min-height:260px;min-width:0;contain:size layout;padding:8px 4px 0 10px;overflow:hidden;background:#1f1f1f}
 #vmScreen .xterm{height:100%}
-.vm-toolbar{display:flex;align-items:flex-start;justify-content:space-between;padding:5px 9px;border-top:1px solid var(--line)}
+.vm-toolbar{display:flex;align-items:flex-start;flex-wrap:wrap;padding:5px 9px;border-top:1px solid var(--line)}
+.vm-toolbar details{margin-right:auto}
+.vm-toolbar details[open]{flex-basis:100%;margin-bottom:4px}
+.vm-toolbar #copyVM{margin-left:auto}
 .vm-toolbar summary{width:fit-content}
+#vmClipboard{width:min(490px,94vw);padding:16px;border:1px solid #454545;border-radius:5px;box-shadow:0 10px 32px #0007;background:#252526;color:var(--text)}
+#vmClipboard::backdrop{background:#0007}
+#vmClipboard h2{font-size:15px;font-weight:550;color:var(--bright)}
+#clipText{display:block;width:100%;max-height:40dvh;margin:12px 0;padding:8px;resize:vertical;border:1px solid var(--edge);border-radius:2px;font:14px/1.5 var(--mono);color:var(--bright);background:var(--editor)}
+#clipWarning{display:block;color:#e5be82}
+#vmClipboard>div{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+@media(pointer:coarse){.vm-toolbar button,.vm-toolbar summary{min-height:34px}#clipText{font-size:16px}}
 .key-list{display:flex;flex-wrap:wrap;gap:4px}
 .key-list button{font:12px var(--mono);background:#333}
 .termfoot{gap:8px;font-size:12px;line-height:1.4;color:#aaa;padding:5px 12px;background:var(--chrome);border-top:1px solid var(--line)}
@@ -227,7 +237,7 @@ input::file-selector-button{cursor:pointer;border:0;border-radius:3px;padding:5p
   .tabs button{flex:1;padding:0;gap:5px;font-size:13px}
   .tabs .icon{width:16px}
   .practice,#study.show-terminal #panel,.column-title{display:none}
-  #study.show-terminal .practice{display:flex;flex:1}
+  body.theater-open .practice,#study.show-terminal .practice{display:flex;flex:1}
   #study.show-terminal .reading{flex:none}
   #lessonControls{padding:12px var(--pad)}
   .lesson-progress{margin-bottom:10px;gap:10px}

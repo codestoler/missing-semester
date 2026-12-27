@@ -11,14 +11,20 @@ window.LinuxLab = (() => {
     request.onerror=()=>reject(request.error);
     request.onsuccess=()=>resolve(request.result);
   }).catch(()=>null);
-  let message=el("vmStatus").textContent,failed=false;
+  let message=el("vmStatus").textContent,failed=false,noticeTimer,notice;
   function translate(text){return ui(text,terminalLabels[text]||text);}
   function renderStatus(){
-    el("vmStatus").textContent=typeof message==="function"?message():translate(message);
+    el("vmStatus").textContent=notice?notice():typeof message==="function"?message():translate(message);
   }
-  function status(text){message=text;renderStatus();}
+  function status(text){message=text;notice=null;renderStatus();}
+  function notify(zh,en){
+    clearTimeout(noticeTimer);
+    notice=()=>ui(zh,en);renderStatus();
+    noticeTimer=setTimeout(()=>{notice=null;renderStatus();},1800);
+  }
   function localize(){
     renderStatus();
+    localizeClipboard();
     el("expandVM").textContent=el("vmPanel").classList.contains("theater")?ui("收起","Collapse"):ui("展开","Expand");
     if(failed)el("startVM").textContent=ui("重新打开终端","Reopen terminal");
     else if(restore)el("startVM").textContent=ui("继续上次会话","Resume session");
@@ -56,6 +62,94 @@ window.LinuxLab = (() => {
     atPrompt=false;
     vm.input(encoder.encode(data));
   }
+  const clipDialog=el("vmClipboard"),clipText=el("clipText");
+  const mac=/Mac|iPhone|iPad/.test(navigator.platform);
+  let copyDenied=false;
+  function localizeClipboard(){
+    const copy=clipText.readOnly;
+    el("copyVM").title=ui("复制","Copy")+(mac?" (⌘C)":" (Ctrl+Shift+C)");
+    el("pasteVM").title=ui("粘贴","Paste")+(mac?" (⌘V)":" (Ctrl+Shift+V)");
+    el("clipTitle").textContent=copy?ui("复制终端内容","Copy terminal text"):ui("粘贴到终端","Paste into terminal");
+    el("clipConfirm").textContent=copy?ui("复制","Copy"):ui("粘贴","Paste");
+    el("clipConfirm").hidden=copy&&copyDenied;
+    el("clipConfirm").disabled=!clipText.value;
+    el("clipWarning").textContent=copy
+      ?copyDenied?ui("请使用系统的复制功能","Use your device’s Copy command"):""
+      :/\n./s.test(clipText.value)?ui("粘贴多行可能立即执行命令。","Pasting multiple lines may run commands immediately."):"";
+  }
+  function openClipboard(copy,text,denied=false){
+    copyDenied=denied;clipText.readOnly=copy;clipText.value=text;
+    localizeClipboard();clipDialog.showModal();clipText.focus();
+    if(copy)clipText.select();
+  }
+  function visibleScreen(){
+    const buffer=term.buffer.active,lines=[];
+    for(let i=buffer.viewportY;i<buffer.viewportY+term.rows;i++){
+      const line=buffer.getLine(i);
+      if(!line)break;
+      lines.push((line.isWrapped||!lines.length?"":"\n")+line.translateToString(true));
+    }
+    return lines.join("").trimEnd();
+  }
+  async function copyText(text){
+    if(!text){openClipboard(true,visibleScreen());return;}
+    try{await navigator.clipboard.writeText(text);}
+    catch{
+      if(!clipDialog.open)openClipboard(true,text,true);
+      else{copyDenied=true;localizeClipboard();clipText.focus();}
+      return;
+    }
+    if(clipDialog.open)clipDialog.close();
+    term.focus();notify("已复制","Copied");
+  }
+  function pasteText(text,confirmed=false){
+    if(!ready||frozen)return;
+    // Drop control sequences and final line breaks. Never append Enter.
+    text=text.replace(/\r\n?/g,"\n").replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f]/g,"").replace(/\n+$/,"");
+    if(!text){term.focus();notify("没有可粘贴的文本","No text to paste");return;}
+    if(!confirmed&&text.includes("\n")){openClipboard(false,text);return;}
+    term.paste(text);term.focus();
+  }
+  async function pasteClipboard(){
+    if(!ready||frozen||clipDialog.open)return;
+    let text;
+    try{text=await navigator.clipboard.readText();}
+    catch{if(ready&&!frozen&&!clipDialog.open)openClipboard(false,"");return;}
+    if(!clipDialog.open)pasteText(text);
+  }
+  function setupClipboard(){
+    el("copyVM").onclick=()=>copyText(term.getSelection());
+    el("pasteVM").onclick=pasteClipboard;
+    el("clipCancel").onclick=()=>clipDialog.close();
+    clipDialog.onclose=()=>{if(!clipDialog.open){clipText.value="";copyDenied=false;term.focus();}};
+    clipText.oninput=localizeClipboard;
+    el("clipConfirm").onclick=()=>{
+      const text=clipText.value;
+      if(clipText.readOnly)copyText(text.slice(clipText.selectionStart,clipText.selectionEnd)||text);
+      else{clipDialog.close();pasteText(text,true);}
+    };
+    // Intercept native paste before xterm's textarea to share the same review.
+    el("vmScreen").addEventListener("paste",e=>{
+      e.preventDefault();e.stopPropagation();
+      pasteText(e.clipboardData?.getData("text/plain")||"");
+    },true);
+    term.attachCustomKeyEventHandler(e=>{
+      if(e.type!=="keydown"||e.altKey)return true;
+      const key=e.key.toLowerCase();
+      if(key!=="c"&&key!=="v")return true;
+      if(e.ctrlKey&&e.shiftKey&&!e.metaKey){
+        e.preventDefault();
+        if(ready&&!frozen&&!e.repeat)(key==="c"?el("copyVM"):el("pasteVM")).click();
+        return false;
+      }
+      // Let the browser handle native paste and macOS copy, preserving Ctrl+C for the PTY.
+      if((mac&&e.metaKey)||(!mac&&e.ctrlKey&&key==="v"))return false;
+      return true;
+    });
+  }
+  function toolbarEnabled(on){
+    for(const id of ["saveVM","copyVM","pasteVM"])el(id).disabled=!on;
+  }
   function flush(){
     clearTimeout(flushTimer);flushTimer=0;
     if(!pendingBytes.length)return;
@@ -79,7 +173,7 @@ window.LinuxLab = (() => {
   }
   function shellReady(){
     if(ready)return;
-    ready=true;resize();vm.resize();el("saveVM").disabled=false;
+    ready=true;resize();vm.resize();toolbarEnabled(true);
     status("终端已就绪");
   }
   function onReport(data){
@@ -106,7 +200,7 @@ window.LinuxLab = (() => {
   }
   async function boot(){
     el("startVM").disabled=true;el("vmIntro").hidden=true;el("vmScreen").hidden=false;el("vmToolbar").hidden=false;
-    el("saveVM").disabled=true;status("正在准备本地 Linux 镜像…");
+    toolbarEnabled(false);status("正在准备本地 Linux 镜像…");
     term=new Terminal({cols:80,rows:24,cursorBlink:true,scrollback:1500,fontSize:14,
       fontFamily:'Consolas,"Liberation Mono","Microsoft YaHei",monospace',screenReaderMode:true,
       theme:{background:"#1f1f1f",foreground:"#cccccc",cursor:"#aeafad",selectionBackground:"#264f78",
@@ -117,6 +211,7 @@ window.LinuxLab = (() => {
     term.open(el("vmScreen"));term.onData(writeInput);term.onBinary(str=>{
       if(vm&&!frozen){atPrompt=false;vm.input(Uint8Array.from(str,c=>c.charCodeAt(0)));}
     });
+    setupClipboard();
     term.parser.registerOscHandler(775,onReport);
     term.onResize(()=>{if(ready&&!frozen)vm.resize();});
     let frame;
@@ -149,7 +244,7 @@ window.LinuxLab = (() => {
     if(snapshot){
       restore=null;
       term.reset();term.resize(snapshot.cols,snapshot.rows);term.write(snapshot.screen);
-      atPrompt=snapshot.atPrompt;ready=true;el("saveVM").disabled=false;
+      atPrompt=snapshot.atPrompt;ready=true;toolbarEnabled(true);
       status(()=>ui("已恢复会话 · ","Session restored · ")+savedTime(snapshot.time));resize();
       vm.resize();
       if(atPrompt)onReport("PROMPT");
@@ -180,7 +275,7 @@ window.LinuxLab = (() => {
   }
   async function saveSession(){
     if(!ready||frozen)return;
-    frozen=true;el("saveVM").disabled=true;status("正在保存虚拟机内存与终端屏幕…");
+    frozen=true;toolbarEnabled(false);status("正在保存虚拟机内存与终端屏幕…");
     try{
       await vm.stop();flush();
       await new Promise(resolve=>term.write("",resolve));
@@ -199,7 +294,7 @@ window.LinuxLab = (() => {
         rows:term.rows,atPrompt,gzip,withTools,data});
       const savedAt=Date.now();status(()=>ui("会话已保存 · ","Session saved · ")+savedTime(savedAt));
     }catch(error){status(()=>ui("保存失败 · ","Save failed · ")+translate(error.message)+ui("。当前会话仍可继续使用。"," You can keep working in this session."));}
-    finally{await vm.run();frozen=false;el("saveVM").disabled=false;term.focus();}
+    finally{await vm.run();frozen=false;toolbarEnabled(true);term.focus();}
   }
   let loadSaved;
   function init(){

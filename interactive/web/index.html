@@ -63,6 +63,8 @@
                 <button data-keys="suspend" title="挂起前台作业">Ctrl+Z</button>
                 <button data-keys="prefix" title="tmux 前缀键">Ctrl+B</button>
                 <button data-keys="detach" title="依次发送 Ctrl+B 和 d">分离 tmux</button></div></details>
+                <button id="copyVM" disabled>复制</button>
+                <button id="pasteVM" disabled>粘贴</button>
                 <button id="saveVM" title="将虚拟机和屏幕保存到此浏览器">保存会话</button>
               </div>
               <div class="termfoot"><span id="vmStatus" role="status">选择上方练习或直接打开终端</span><span id="connection"></span></div>
@@ -73,6 +75,12 @@
       <section id="catalog" hidden></section>
     </main>
   </div>
+  <dialog id="vmClipboard" aria-labelledby="clipTitle">
+    <h2 id="clipTitle"></h2>
+    <textarea id="clipText" rows="6" autofocus spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-labelledby="clipTitle" aria-describedby="clipWarning"></textarea>
+    <small id="clipWarning" role="status"></small>
+    <div><button id="clipCancel" class="btn">取消</button><button id="clipConfirm" class="btn primary"></button></div>
+  </dialog>
   <section id="splash" aria-live="polite">
     <div><h2><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3z M7 9l3 3-3 3 M13 15h4"/></svg>Missing Semester <small>2026</small></h2>
     <div class="download-row"><span id="phase">准备课程</span><b id="percentLoad">0%</b></div>
